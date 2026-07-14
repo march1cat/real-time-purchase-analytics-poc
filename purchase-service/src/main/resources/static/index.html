@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSE 購買排行即時監控測試面板</title>
+    <!-- Tailwind CSS for sleek, modern UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-6">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8 border-b border-slate-800 pb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                    <span class="inline-block w-4 h-4 bg-emerald-500 rounded-full animate-pulse"></span>
+                    SSE 銷售排行即時監控系統
+                </h1>
+                <p class="text-slate-400 mt-1">即時串流不同年齡層 (20, 30, 40, 50) OpenSearch 統計之前三名熱銷商品</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="startAll()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 transition font-medium rounded-lg shadow text-sm">
+                    全部啟動
+                </button>
+                <button onclick="stopAll()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 transition font-medium rounded-lg shadow text-sm">
+                    全部停止
+                </button>
+            </div>
+        </header>
+
+        <!-- Grid Cards for Age Groups -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <!-- Age 20 -->
+            <div class="bg-slate-800 rounded-xl border border-slate-700/50 p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 bg-blue-500/10 text-blue-400 font-bold rounded-full text-sm">20 代</span>
+                            <h2 class="text-xl font-bold text-white">年齡層 20 銷售排行</h2>
+                        </div>
+                        <span id="status-20" class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-700 text-slate-400">已斷線</span>
+                    </div>
+                    
+                    <!-- Table -->
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-700 text-slate-400 text-xs font-semibold uppercase">
+                                    <th class="py-2">排名</th>
+                                    <th class="py-2">商品名稱 (ID)</th>
+                                    <th class="py-2 text-right">單價</th>
+                                    <th class="py-2 text-right">銷售總量</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-20" class="text-sm">
+                                <tr>
+                                    <td colspan="4" class="py-4 text-center text-slate-500">尚未連線，請點擊啟動串流</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Chart Container -->
+                <div class="h-48 mb-4">
+                    <canvas id="chart-20"></canvas>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex justify-end gap-2 mt-2">
+                    <button id="btn-20" onclick="toggleStream('20')" class="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded transition">
+                        啟動 20 代監控
+                    </button>
+                </div>
+            </div>
+
+            <!-- Age 30 -->
+            <div class="bg-slate-800 rounded-xl border border-slate-700/50 p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 bg-purple-500/10 text-purple-400 font-bold rounded-full text-sm">30 代</span>
+                            <h2 class="text-xl font-bold text-white">年齡層 30 銷售排行</h2>
+                        </div>
+                        <span id="status-30" class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-700 text-slate-400">已斷線</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-700 text-slate-400 text-xs font-semibold uppercase">
+                                    <th class="py-2">排名</th>
+                                    <th class="py-2">商品名稱 (ID)</th>
+                                    <th class="py-2 text-right">單價</th>
+                                    <th class="py-2 text-right">銷售總量</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-30" class="text-sm">
+                                <tr>
+                                    <td colspan="4" class="py-4 text-center text-slate-500">尚未連線，請點擊啟動串流</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="h-48 mb-4">
+                    <canvas id="chart-30"></canvas>
+                </div>
+
+                <div class="flex justify-end gap-2 mt-2">
+                    <button id="btn-30" onclick="toggleStream('30')" class="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded transition">
+                        啟動 30 代監控
+                    </button>
+                </div>
+            </div>
+
+            <!-- Age 40 -->
+            <div class="bg-slate-800 rounded-xl border border-slate-700/50 p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 bg-amber-500/10 text-amber-400 font-bold rounded-full text-sm">40 代</span>
+                            <h2 class="text-xl font-bold text-white">年齡層 40 銷售排行</h2>
+                        </div>
+                        <span id="status-40" class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-700 text-slate-400">已斷線</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-700 text-slate-400 text-xs font-semibold uppercase">
+                                    <th class="py-2">排名</th>
+                                    <th class="py-2">商品名稱 (ID)</th>
+                                    <th class="py-2 text-right">單價</th>
+                                    <th class="py-2 text-right">銷售總量</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-40" class="text-sm">
+                                <tr>
+                                    <td colspan="4" class="py-4 text-center text-slate-500">尚未連線，請點擊啟動串流</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="h-48 mb-4">
+                    <canvas id="chart-40"></canvas>
+                </div>
+
+                <div class="flex justify-end gap-2 mt-2">
+                    <button id="btn-40" onclick="toggleStream('40')" class="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded transition">
+                        啟動 40 代監控
+                    </button>
+                </div>
+            </div>
+
+            <!-- Age 50 -->
+            <div class="bg-slate-800 rounded-xl border border-slate-700/50 p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 bg-pink-500/10 text-pink-400 font-bold rounded-full text-sm">50 代</span>
+                            <h2 class="text-xl font-bold text-white">年齡層 50 銷售排行</h2>
+                        </div>
+                        <span id="status-50" class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-700 text-slate-400">已斷線</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-700 text-slate-400 text-xs font-semibold uppercase">
+                                    <th class="py-2">排名</th>
+                                    <th class="py-2">商品名稱 (ID)</th>
+                                    <th class="py-2 text-right">單價</th>
+                                    <th class="py-2 text-right">銷售總量</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-50" class="text-sm">
+                                <tr>
+                                    <td colspan="4" class="py-4 text-center text-slate-500">尚未連線，請點擊啟動串流</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="h-48 mb-4">
+                    <canvas id="chart-50"></canvas>
+                </div>
+
+                <div class="flex justify-end gap-2 mt-2">
+                    <button id="btn-50" onclick="toggleStream('50')" class="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded transition">
+                        啟動 50 代監控
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts to handle SSE Connections & Chart updates -->
+    <script>
+        const API_BASE_URL = '/api/purchases';
+        const connections = {};
+        const charts = {};
+
+        // Color palettes per age group
+        const chartColors = {
+            '20': { bg: 'rgba(59, 130, 246, 0.5)', border: 'rgb(59, 130, 246)' },
+            '30': { bg: 'rgba(168, 85, 247, 0.5)', border: 'rgb(168, 85, 247)' },
+            '40': { bg: 'rgba(245, 158, 11, 0.5)', border: 'rgb(245, 158, 11)' },
+            '50': { bg: 'rgba(236, 72, 153, 0.5)', border: 'rgb(236, 72, 153)' }
+        };
+
+        // Initialize Chart.js
+        function initChart(ageGroup) {
+            const ctx = document.getElementById(`chart-${ageGroup}`).getContext('2d');
+            charts[ageGroup] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['無資料', '無資料', '無資料'],
+                    datasets: [{
+                        label: '銷售總量',
+                        data: [0, 0, 0],
+                        backgroundColor: chartColors[ageGroup].bg,
+                        borderColor: chartColors[ageGroup].border,
+                        borderWidth: 1.5,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y', // Horizontal Bar Chart
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8', beginAtZero: true, stepSize: 1 }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: '#e2e8f0', font: { weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Toggle connection state
+        function toggleStream(ageGroup) {
+            if (connections[ageGroup]) {
+                stopStream(ageGroup);
+            } else {
+                startStream(ageGroup);
+            }
+        }
+
+        // Start SSE Stream
+        function startStream(ageGroup) {
+            if (connections[ageGroup]) return;
+
+            const statusEl = document.getElementById(`status-${ageGroup}`);
+            const btnEl = document.getElementById(`btn-${ageGroup}`);
+            
+            statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded bg-amber-500/10 text-amber-400';
+            statusEl.textContent = '連線中...';
+
+            // Establish EventSource
+            const source = new EventSource(`${API_BASE_URL}/ageRankStream?ageGroup=${ageGroup}`);
+            connections[ageGroup] = source;
+
+            // Listen to the specific custom event named 'ageRankUpdate'
+            source.addEventListener('ageRankUpdate', (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    updateUI(ageGroup, data);
+                } catch (err) {
+                    console.error(`Error parsing SSE data for group ${ageGroup}:`, err);
+                }
+            });
+
+            source.onopen = () => {
+                statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400';
+                statusEl.textContent = '即時連線中';
+                btnEl.textContent = `停止 ${ageGroup} 代監控`;
+                btnEl.className = 'w-full sm:w-auto px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-medium text-xs rounded transition';
+            };
+
+            source.onerror = (err) => {
+                console.error(`SSE Error for group ${ageGroup}:`, err);
+                stopStream(ageGroup);
+                statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded bg-rose-500/10 text-rose-400';
+                statusEl.textContent = '連線錯誤';
+            };
+        }
+
+        // Stop SSE Stream
+        function stopStream(ageGroup) {
+            if (!connections[ageGroup]) return;
+
+            connections[ageGroup].close();
+            delete connections[ageGroup];
+
+            const statusEl = document.getElementById(`status-${ageGroup}`);
+            const btnEl = document.getElementById(`btn-${ageGroup}`);
+            
+            statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded bg-slate-700 text-slate-400';
+            statusEl.textContent = '已斷線';
+            
+            btnEl.textContent = `啟動 ${ageGroup} 代監控`;
+            btnEl.className = 'w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded transition';
+        }
+
+        // Update Table & Chart values with fresh stream data
+        function updateUI(ageGroup, list) {
+            const tableBody = document.getElementById(`table-${ageGroup}`);
+            
+            if (!list || list.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-500">目前尚無銷售排行數據</td></tr>`;
+                // Reset Chart
+                charts[ageGroup].data.labels = ['無資料', '無資料', '無資料'];
+                charts[ageGroup].data.datasets[0].data = [0, 0, 0];
+                charts[ageGroup].update();
+                return;
+            }
+
+            // 1. Update Table
+            let tableHtml = '';
+            list.forEach((item, index) => {
+                const rankColor = index === 0 ? 'text-amber-400 font-bold' : (index === 1 ? 'text-slate-300 font-bold' : 'text-amber-600');
+                tableHtml += `
+                    <tr class="border-b border-slate-700/40 hover:bg-slate-700/20 transition">
+                        <td class="py-3 font-semibold ${rankColor}">#${index + 1}</td>
+                        <td class="py-3">
+                            <div class="font-medium text-white">${item.productName}</div>
+                            <div class="text-xs text-slate-500">${item.productId}</div>
+                        </td>
+                        <td class="py-3 text-right text-slate-300">$${Number(item.price).toFixed(2)}</td>
+                        <td class="py-3 text-right font-bold text-emerald-400">${item.totalQuantity}</td>
+                    </tr>
+                `;
+            });
+            tableBody.innerHTML = tableHtml;
+
+            // 2. Update Chart
+            const labels = list.map(item => item.productName.length > 12 ? item.productName.substring(0, 10) + '...' : item.productName);
+            const quantities = list.map(item => item.totalQuantity);
+
+            charts[ageGroup].data.labels = labels;
+            charts[ageGroup].data.datasets[0].data = quantities;
+            charts[ageGroup].update();
+        }
+
+        // Batch Controls
+        function startAll() {
+            ['20', '30', '40', '50'].forEach(age => startStream(age));
+        }
+
+        function stopAll() {
+            ['20', '30', '40', '50'].forEach(age => stopStream(age));
+        }
+
+        // Initialize empty charts on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            ['20', '30', '40', '50'].forEach(age => initChart(age));
+        });
+    </script>
+</body>
+</html>

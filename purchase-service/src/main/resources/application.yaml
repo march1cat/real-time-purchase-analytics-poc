@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: purchase-service
+
+  # Data Source Configuration (MariaDB)
+  datasource:
+    url: jdbc:mariadb://${MARIADB_HOST}:${MARIADB_PORT}/spark_purchase_summary?useSSL=false&characterEncoding=UTF-8&serverTimezone=UTC
+    username: ${MARIADB_USERNAME}
+    password: ${MARIADB_PASSWORD}
+    driver-class-name: org.mariadb.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: ${KAFKA_HOST}:9092
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID}
+      auto-offset-reset: latest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+kafka:
+  topics:
+    producer:
+      topic-purchases-items: 'topic-purchases-items'
+    consumer:
+      topic-product-summary-updated: 'topic-product-summary-updated'
+
+# OpenSearch Configuration
+opensearch:
+  uris: ${OPENSEARCH_URIS}
+  username: ${OPENSEARCH_USERNAME}
+  password: ${OPENSEARCH_PASSWORD}
+
+# Server Configuration
+server:
+  port: 8080
